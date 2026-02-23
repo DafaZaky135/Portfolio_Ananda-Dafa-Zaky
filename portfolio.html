@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Ananda Dafa Zaky</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --bg:      #0a0a0f;
+  --surface: #111118;
+  --card:    #16161f;
+  --border:  #2a2a3a;
+  --text:    #f0eff8;
+  --muted:   #6e6e8a;
+
+  --data-accent:  #38d9a9;
+  --data-accent2: #1c7ed6;
+  --data-glow:    rgba(56,217,169,.15);
+
+  --design-accent:  #f783ac;
+  --design-accent2: #ff922b;
+  --design-glow:    rgba(247,131,172,.15);
+
+  --accent:  var(--data-accent);
+  --accent2: var(--data-accent2);
+  --glow:    var(--data-glow);
+  --spd: .65s;
+}
+body[data-mode="design"] {
+  --accent:  var(--design-accent);
+  --accent2: var(--design-accent2);
+  --glow:    var(--design-glow);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html { scroll-behavior:smooth }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+  transition: background var(--spd);
+}
+body::before {
+  content:'';
+  position:fixed; inset:0; opacity:.4; pointer-events:none; z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   CURSOR
+   ============================================================ */
+#cursor {
+  position:fixed; width:12px; height:12px;
+  background:var(--accent); border-radius:50%;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .3s,height .3s,background .5s;
+}
+#cursor-trail {
+  position:fixed; width:36px; height:36px;
+  border:1px solid var(--accent); border-radius:50%;
+  pointer-events:none; z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:left .12s ease,top .12s ease,border-color .5s,width .3s,height .3s,opacity .3s;
+  opacity:.5;
+}
+body:has(a:hover) #cursor,
+body:has(button:hover) #cursor { width:20px; height:20px }
+body:has(a:hover) #cursor-trail,
+body:has(button:hover) #cursor-trail { width:60px; height:60px; opacity:.2 }
+
+/* ============================================================
+   MODE SWITCHER
+   ============================================================ */
+.mode-switcher {
+  position:fixed; top:50%; right:28px;
+  transform:translateY(-50%); z-index:200;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.sw-label {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em;
+  color:var(--muted); writing-mode:vertical-rl; user-select:none; transition:color .4s;
+}
+.sw-label.sw-data   { color:var(--data-accent) }
+.sw-label.sw-design { color:var(--design-accent) }
+body[data-mode="data"]   .sw-label.sw-data   { font-weight:700 }
+body[data-mode="design"] .sw-label.sw-design { font-weight:700 }
+
+.sw-track {
+  width:52px; height:116px; border-radius:30px;
+  background:var(--card); border:1px solid var(--border);
+  position:relative; cursor:none; overflow:hidden;
+  transition:border-color .5s,box-shadow .5s;
+}
+.sw-track:hover { border-color:var(--accent); box-shadow:0 0 28px var(--glow) }
+.sw-fill {
+  position:absolute; width:100%; height:50%;
+  background:var(--accent); opacity:.1;
+  transition:top var(--spd) cubic-bezier(.77,0,.175,1),background var(--spd);
+}
+body[data-mode="data"]   .sw-fill { top:0 }
+body[data-mode="design"] .sw-fill { top:50% }
+.sw-thumb {
+  position:absolute; left:6px; right:6px; height:50px; border-radius:20px;
+  background:var(--accent);
+  transition:top var(--spd) cubic-bezier(.77,0,.175,1),background var(--spd);
+  box-shadow:0 4px 20px var(--glow);
+}
+body[data-mode="data"]   .sw-thumb { top:6px }
+body[data-mode="design"] .sw-thumb { top:calc(100% - 56px) }
+.sw-slots { position:absolute; inset:0; display:flex; flex-direction:column; pointer-events:none }
+.sw-slot { flex:1; display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:8px; letter-spacing:.08em; color:var(--muted); transition:color .5s }
+body[data-mode="data"]   .sw-slot.sl-d  { color:var(--bg); font-weight:700 }
+body[data-mode="design"] .sw-slot.sl-de { color:var(--bg); font-weight:700 }
+
+#mode-wipe {
+  position:fixed; inset:0; z-index:500; pointer-events:none;
+  background:var(--accent);
+  clip-path:circle(0% at 95% 50%);
+  transition:clip-path .55s cubic-bezier(.77,0,.175,1),background .1s;
+  opacity:.06;
+}
+#mode-wipe.active { clip-path:circle(150% at 95% 50%) }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:22px 60px;
+  display:flex; justify-content:space-between; align-items:center;
+  backdrop-filter:blur(20px);
+  background:rgba(10,10,15,.7);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s;
+}
+nav.scrolled { border-bottom-color:var(--border) }
+.nav-logo { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--accent); transition:color var(--spd); letter-spacing:-.5px }
+.nav-links { display:flex; gap:40px; list-style:none }
+.nav-links a { font-family:'DM Mono',monospace; font-size:13px; color:var(--muted); text-decoration:none; letter-spacing:.05em; transition:color .3s; position:relative }
+.nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:var(--accent); transition:width .3s }
+.nav-links a:hover { color:var(--accent) }
+.nav-links a:hover::after { width:100% }
+.mode-badge { font-family:'DM Mono',monospace; font-size:11px; padding:4px 14px; border-radius:20px; border:1px solid var(--accent); color:var(--accent); letter-spacing:.1em; transition:all .5s; background:var(--glow) }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  min-height:100vh; display:flex; flex-direction:column;
+  justify-content:center; padding:100px 60px 60px;
+  position:relative; overflow:hidden;
+}
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:60px 60px; opacity:.3;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+}
+.orb { position:absolute; border-radius:50%; filter:blur(120px); pointer-events:none; transition:background var(--spd) }
+.orb1 { width:500px; height:500px; top:-100px; right:0 }
+.orb2 { width:400px; height:400px; bottom:-50px; left:100px }
+body[data-mode="data"]   .orb1 { background:rgba(28,126,214,.15) }
+body[data-mode="data"]   .orb2 { background:rgba(56,217,169,.08) }
+body[data-mode="design"] .orb1 { background:rgba(255,146,43,.13) }
+body[data-mode="design"] .orb2 { background:rgba(247,131,172,.12) }
+
+.hero-tag { font-family:'DM Mono',monospace; font-size:13px; color:var(--accent); letter-spacing:.15em; margin-bottom:24px; opacity:0; animation:fadeUp .8s ease forwards .3s; transition:color var(--spd) }
+.hero-title { font-family:'Playfair Display',serif; font-size:clamp(48px,7vw,96px); line-height:.95; font-weight:900; letter-spacing:-.03em; opacity:0; animation:fadeUp .8s ease forwards .5s }
+.hero-title .line { overflow:hidden; display:block }
+.hero-title .acc   { color:var(--accent); font-style:italic; transition:color var(--spd) }
+.hero-title .stroke { -webkit-text-stroke:1px rgba(240,239,248,.3); color:transparent }
+
+.hero-sub-wrap { height:28px; overflow:hidden; margin-top:16px }
+.hero-sub { font-family:'DM Mono',monospace; font-size:14px; color:var(--accent); display:flex; flex-direction:column; transition:transform .6s cubic-bezier(.77,0,.175,1),color var(--spd) }
+.sub-line { display:block; line-height:28px }
+body[data-mode="data"]   .hero-sub { transform:translateY(0) }
+body[data-mode="design"] .hero-sub { transform:translateY(-28px) }
+
+.hero-desc { margin-top:20px; max-width:520px; line-height:1.7; font-size:16px; opacity:0; animation:fadeUp .8s ease forwards .7s; position:relative; height:60px }
+.desc-l { position:absolute; top:0; left:0; color:var(--muted); transition:opacity .5s,transform .5s }
+body[data-mode="data"]   .desc-data   { opacity:1; transform:translateY(0) }
+body[data-mode="data"]   .desc-design { opacity:0; transform:translateY(10px); pointer-events:none }
+body[data-mode="design"] .desc-data   { opacity:0; transform:translateY(-10px); pointer-events:none }
+body[data-mode="design"] .desc-design { opacity:1; transform:translateY(0) }
+
+.hero-actions { margin-top:80px; display:flex; gap:20px; align-items:center; opacity:0; animation:fadeUp .8s ease forwards .9s }
+.btn-primary { padding:14px 32px; background:var(--accent); color:#0a0a0f; border:none; border-radius:4px; font-family:'DM Mono',monospace; font-size:13px; font-weight:500; letter-spacing:.05em; cursor:none; transition:transform .2s,box-shadow .2s,background var(--spd); text-decoration:none; display:inline-block }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 40px var(--glow) }
+.btn-ghost { padding:14px 32px; background:transparent; color:var(--text); border:1px solid var(--border); border-radius:4px; font-family:'DM Mono',monospace; font-size:13px; cursor:none; letter-spacing:.05em; transition:border-color .2s,color .2s; text-decoration:none; display:inline-block }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent) }
+
+.hero-scroll { position:absolute; bottom:40px; left:60px; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.1em; display:flex; align-items:center; gap:12px; animation:fadeUp .8s ease forwards 1.2s; opacity:0 }
+.scroll-line { width:60px; height:1px; background:var(--border); position:relative; overflow:hidden }
+.scroll-line::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:var(--accent); animation:scrollLine 2s ease-in-out infinite 1.5s }
+
+.hero-stats { position:absolute; right:80px; bottom:40px; display:flex; gap:48px; opacity:0; animation:fadeUp .8s ease forwards 1.1s }
+.stat { text-align:right }
+.stat-num { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; color:var(--accent); line-height:1; transition:color var(--spd) }
+.stat-label { font-size:12px; color:var(--muted); margin-top:4px }
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee-section { padding:28px 0; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--surface) }
+.marquee-track { display:flex; animation:marquee 30s linear infinite; white-space:nowrap }
+.m-group { display:flex; gap:52px; flex-shrink:0; padding-right:52px }
+.m-item { font-family:'Playfair Display',serif; font-size:20px; font-style:italic; color:var(--border) }
+.m-sep  { font-family:'DM Mono',monospace; font-size:13px; color:var(--accent); font-style:normal; transition:color var(--spd) }
+.g-data   { display:flex; gap:52px }
+.g-design { display:none; gap:52px }
+body[data-mode="design"] .g-data   { display:none }
+body[data-mode="design"] .g-design { display:flex }
+
+/* ============================================================
+   SECTION COMMONS
+   ============================================================ */
+section { padding:50px 60px; position:relative }
+.sec-tag { font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); letter-spacing:.15em; margin-bottom:16px; display:flex; align-items:center; gap:12px; transition:color var(--spd) }
+.sec-tag::before { content:''; width:24px; height:1px; background:var(--accent); transition:background var(--spd) }
+.sec-title { font-family:'Playfair Display',serif; font-size:clamp(34px,5vw,58px); font-weight:700; letter-spacing:-.02em; line-height:1.1 }
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about { background:var(--bg) }
+.about-grid { display:grid; grid-template-columns:300px 1fr; gap:80px; align-items:start; margin-top:64px }
+
+.lanyard-wrap { display:flex; flex-direction:column; align-items:center }
+.lanyard-rope { width:3px; height:72px; background:linear-gradient(to bottom,transparent,var(--accent)); opacity:.5; position:relative; margin:0 auto }
+.lanyard-rope::before { content:''; position:absolute; left:50%; transform:translateX(-50%); top:-14px; width:26px; height:14px; border:2px solid var(--accent); border-bottom:none; border-radius:13px 13px 0 0; opacity:.4 }
+.lanyard-clip { width:12px; height:18px; background:var(--border); border:1px solid var(--muted); border-radius:2px; margin:0 auto -1px; display:flex; align-items:center; justify-content:center }
+.lanyard-clip::after { content:''; width:5px; height:5px; background:var(--bg); border:1px solid var(--muted); border-radius:50% }
+
+.id-card { width:260px; background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); animation:cardSway 6s ease-in-out infinite; transform-origin:top center; transition:box-shadow .4s }
+.id-card:hover { animation:none; transform:scale(1.02); box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--accent),0 0 40px var(--glow) }
+@keyframes cardSway { 0%,100%{transform:rotate(-1.5deg)} 50%{transform:rotate(1.5deg)} }
+
+.card-header { height:80px; background:linear-gradient(135deg,var(--accent),var(--accent2)); position:relative; transition:background var(--spd) }
+.card-header-pat { position:absolute; inset:0; background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.05) 1px,transparent 1px,transparent 8px) }
+.card-badge { position:absolute; top:14px; left:18px; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.15em; color:rgba(0,0,0,.5); font-weight:600 }
+
+/* ══ PHOTO — ganti src di HTML dengan path foto kamu ══
+   Ukuran tampil: 84×84px (bulat). Gunakan foto persegi min. 200×200px */
+.card-photo-wrap { width:84px; height:84px; border-radius:50%; border:3px solid var(--bg); margin:-42px auto 0; position:relative; z-index:5; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.4) }
+.card-photo-wrap img { width:100%; height:100%; object-fit:cover; display:block }
+.photo-fallback { width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--surface),var(--card)) }
+.photo-fallback svg { opacity:.25 }
+
+.card-body { padding:14px 22px 22px; text-align:center }
+.card-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; margin-top:10px; margin-bottom:3px; line-height:1.2 }
+.card-role { font-family:'DM Mono',monospace; font-size:8px; color:var(--accent); letter-spacing:.08em; margin-bottom:14px; line-height:1.8; transition:color var(--spd) }
+.card-divider { height:1px; background:var(--border); margin:0 -22px 14px }
+.card-rows { display:flex; flex-direction:column; gap:10px; text-align:left }
+.card-row { display:flex; justify-content:space-between; gap:8px }
+.ci { flex:1 }
+.ci-label { font-family:'DM Mono',monospace; font-size:8px; color:var(--muted); letter-spacing:.1em; margin-bottom:2px }
+.ci-value { font-size:12px; color:var(--text); font-weight:500; line-height:1.3 }
+.card-barcode { margin-top:14px; display:flex; flex-direction:column; align-items:center; gap:5px }
+.barcode-lines { display:flex; gap:1.5px; align-items:stretch; height:28px }
+.barcode-lines span { display:block; background:var(--muted); border-radius:1px; opacity:.35 }
+.card-id { font-family:'DM Mono',monospace; font-size:8px; color:var(--muted); letter-spacing:.2em }
+
+/* About text */
+.about-content { padding-top:16px }
+.about-text { color:var(--muted); line-height:1.85; font-size:16px; margin-bottom:18px }
+.about-text strong { color:var(--text) }
+.about-text em { color:var(--accent); font-style:normal; transition:color var(--spd) }
+
+.about-facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:28px 0 }
+.fact-item { display:flex; align-items:flex-start; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:8px; transition:border-color .3s }
+.fact-item:hover { border-color:var(--accent) }
+.fact-icon svg { width:18px; height:18px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:stroke var(--spd); display:block }
+.fact-label { font-family:'DM Mono',monospace; font-size:9px; color:var(--muted); letter-spacing:.08em; margin-bottom:3px }
+.fact-value { font-size:13px; color:var(--text); font-weight:500 }
+
+.about-quote { margin-top:28px; padding:22px 26px; border-left:2px solid var(--accent); background:var(--card); border-radius:0 8px 8px 0; transition:border-color var(--spd) }
+.quote-text { font-family:'Playfair Display',serif; font-size:17px; font-style:italic; color:var(--text); line-height:1.6; margin-bottom:10px }
+.quote-author { font-family:'DM Mono',monospace; font-size:10px; color:var(--accent); letter-spacing:.1em; transition:color var(--spd) }
+
+/* ============================================================
+   EXPERTISE
+   ============================================================ */
+.expertise { background:var(--surface); padding-bottom:40px; }
+.exp-switcher { display:flex; margin-top:48px; width:fit-content; border-radius:12px; overflow:hidden; border:1px solid var(--border); position:relative }
+.exp-slider { position:absolute; top:0; bottom:0; width:50%; background:var(--accent); border-radius:10px; transition:left var(--spd) cubic-bezier(.77,0,.175,1),background var(--spd); z-index:1 }
+body[data-mode="data"]   .exp-slider { left:0 }
+body[data-mode="design"] .exp-slider { left:50% }
+.exp-tab { padding:16px 52px; font-family:'DM Mono',monospace; font-size:13px; letter-spacing:.08em; background:transparent; border:none; color:var(--muted); cursor:none; position:relative; z-index:2; transition:color .4s }
+.exp-tab.active { color:#0a0a0f }
+
+.exp-panels { margin-top:52px; position:relative; }
+.exp-panel { transition:opacity .5s,transform .5s; pointer-events:none; display:none; }
+.exp-panel.on  { opacity:1; transform:translateY(0); pointer-events:all; display:block; }
+.exp-panel.off { opacity:0; transform:translateY(20px); display:none; }
+
+.data-grid   { display:grid; grid-template-columns:1fr 1fr; gap:2px }
+.design-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px }
+.design-grid .dc-d:first-child { grid-column:1/-1 }
+
+.dc, .dc-d {
+  background:var(--card); border:1px solid var(--border);
+  padding:32px; position:relative; overflow:hidden;
+  transition:border-color .3s,transform .3s;
+}
+.dc::before, .dc-d::before {
+  content:''; position:absolute; inset:0; opacity:0; transition:opacity .4s;
+}
+.dc::before   { background:linear-gradient(135deg,rgba(56,217,169,.05),transparent) }
+.dc-d::before { background:linear-gradient(135deg,rgba(247,131,172,.05),transparent) }
+.dc:hover   { border-color:var(--data-accent); transform:translateY(-4px) }
+.dc-d:hover { border-color:var(--design-accent); transform:translateY(-4px) }
+.dc:hover::before, .dc-d:hover::before { opacity:1 }
+
+.dc-title { font-family:'Playfair Display',serif; font-size:19px; font-weight:700; margin-bottom:10px }
+.dc-desc  { color:var(--muted); font-size:14px; line-height:1.7; margin-bottom:16px }
+.dc-tools { display:flex; gap:6px; flex-wrap:wrap }
+.dtag   { padding:3px 10px; background:rgba(56,217,169,.08); border:1px solid rgba(56,217,169,.2); border-radius:3px; font-family:'DM Mono',monospace; font-size:11px; color:var(--data-accent) }
+.dtag-d { padding:3px 10px; background:rgba(247,131,172,.08); border:1px solid rgba(247,131,172,.2); border-radius:3px; font-family:'DM Mono',monospace; font-size:11px; color:var(--design-accent) }
+
+.mini-chart { display:flex; align-items:flex-end; gap:4px; height:44px; margin-top:16px }
+.bar { flex:1; border-radius:3px 3px 0 0; background:var(--data-accent); opacity:.45; animation:barPulse 2s ease-in-out infinite }
+.bar:nth-child(2){animation-delay:.15s} .bar:nth-child(3){animation-delay:.3s}
+.bar:nth-child(4){animation-delay:.45s} .bar:nth-child(5){animation-delay:.6s}
+.bar:nth-child(6){animation-delay:.75s} .bar:nth-child(7){animation-delay:.9s}
+
+.sbars { margin-top:16px; display:flex; flex-direction:column; gap:12px }
+.sbar-label { display:flex; justify-content:space-between; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:5px }
+.sbar-track { height:3px; background:var(--border); border-radius:2px; overflow:hidden }
+.sbar-fill  { height:100%; border-radius:2px; width:0; transition:width 1.2s cubic-bezier(.22,1,.36,1) }
+.sbar-fill.go  { width:var(--w) }
+.fill-data   { background:var(--data-accent) }
+.fill-design { background:var(--design-accent) }
+
+.palette { display:flex; gap:5px; margin-top:18px }
+.swatch  { flex:1; height:28px; border-radius:4px; transition:transform .2s }
+.swatch:hover { transform:scaleY(1.25) }
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.projects-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:56px }
+.ptabs { display:flex; border:1px solid var(--border); border-radius:4px; overflow:hidden }
+.ptab { padding:10px 24px; font-family:'DM Mono',monospace; font-size:12px; color:var(--muted); background:transparent; border:none; cursor:none; letter-spacing:.06em; transition:background .3s,color .3s }
+.ptab.active { background:var(--accent); color:var(--bg) }
+
+.proj-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px }
+.proj-card { background:var(--card); border:1px solid var(--border); position:relative; overflow:hidden; transition:border-color .3s,box-shadow .3s; display:none; flex-direction:column }
+.proj-card.show { display:flex }
+.proj-card.wide { grid-column:1/-1 }
+.proj-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,var(--glow),transparent); opacity:0; transition:opacity .4s; pointer-events:none }
+.proj-card:hover { border-color:var(--accent); box-shadow:0 8px 40px rgba(0,0,0,.3) }
+.proj-card:hover::before { opacity:1 }
+
+.proj-data-top   { padding:32px 36px 22px; flex:1 }
+.proj-design-top { padding:32px 36px 20px }
+.pnum   { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.1em; margin-bottom:12px }
+.pbadge { display:inline-block; font-family:'DM Mono',monospace; font-size:10px; padding:3px 10px; border-radius:20px; margin-bottom:12px; letter-spacing:.08em }
+.bd  { background:rgba(56,217,169,.1); color:var(--data-accent); border:1px solid rgba(56,217,169,.2) }
+.bde { background:rgba(247,131,172,.1); color:var(--design-accent); border:1px solid rgba(247,131,172,.2) }
+.ptitle { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; margin-bottom:12px; transition:color .3s; line-height:1.3 }
+.proj-card:hover .ptitle { color:var(--accent) }
+.pdesc { color:var(--muted); font-size:14px; line-height:1.65; margin-bottom:18px }
+.ptags { display:flex; gap:6px; flex-wrap:wrap }
+.ptag  { padding:3px 11px; background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:2px; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted) }
+
+/* ── Project links bar ── */
+.proj-links { display:flex; border-top:1px solid var(--border); margin-top:auto }
+.plb-wrap { flex:1; position:relative; border-right:1px solid var(--border) }
+.plb-wrap:last-child { border-right:none }
+.plb {
+  width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  padding:16px 8px; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.06em;
+  color:var(--muted); background:transparent; border:none; cursor:none;
+  transition:background .25s,color .25s;
+}
+.plb:hover { background:rgba(255,255,255,.04); color:var(--text) }
+.plb.has-link { color:var(--data-accent) }
+.plb-icon svg { width:18px; height:18px; display:block }
+.plb-name { font-size:9px; letter-spacing:.08em }
+.plb-dot { position:absolute; top:8px; right:10px; width:5px; height:5px; border-radius:50%; background:var(--data-accent); display:none }
+.plb.has-link .plb-dot { display:block }
+
+/* Popup */
+.plb-popup {
+  position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%);
+  background:var(--surface); border:1px solid var(--accent); border-radius:10px;
+  padding:16px; width:300px; z-index:50;
+  display:none; flex-direction:column; gap:10px;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);
+}
+.plb-popup.open { display:flex }
+.popup-label  { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.1em }
+.popup-input  { width:100%; padding:9px 13px; background:var(--card); border:1px solid var(--border); border-radius:6px; color:var(--text); font-family:'DM Mono',monospace; font-size:12px; outline:none; transition:border-color .2s }
+.popup-input:focus { border-color:var(--accent) }
+.popup-actions { display:flex; gap:8px }
+.popup-save   { flex:1; padding:8px; background:var(--accent); color:var(--bg); border:none; border-radius:6px; font-family:'DM Mono',monospace; font-size:11px; font-weight:600; cursor:pointer; letter-spacing:.06em }
+.popup-save:hover { opacity:.85 }
+.popup-cancel { padding:8px 14px; background:transparent; color:var(--muted); border:1px solid var(--border); border-radius:6px; font-family:'DM Mono',monospace; font-size:11px; cursor:pointer }
+.popup-cancel:hover { color:var(--text); border-color:var(--muted) }
+
+/* ── Design gallery ── */
+.design-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; border-top:1px solid var(--border) }
+
+/* Aspect ratios dari ukuran asli desain */
+/* Logo SmelTer: 1080x1080 → persegi */
+.g-slot            { aspect-ratio:1/1; background:var(--surface); position:relative; overflow:hidden }
+/* Poster Diseminasix: 2480x3508 → portrait ~A4 */
+.g-slot.portrait-a4 { aspect-ratio:2480/3508 }
+/* Poster Hari Statistik: 3508x4961 → portrait ~A3 */
+.g-slot.portrait-a3 { aspect-ratio:3508/4961 }
+/* Poster Instagram: 1080x1350 → portrait 4:5 */
+.g-slot.portrait-ig  { aspect-ratio:1080/1350 }
+/* Poster Magang: 4961x3508 → landscape */
+.g-slot.landscape   { aspect-ratio:4961/3508 }
+.g-slot img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s }
+.g-slot:hover img { transform:scale(1.06) }
+.g-empty { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--border); font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.08em; border:1px dashed var(--border) }
+.g-empty svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.5; opacity:.5 }
+.g-overlay { position:absolute; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .3s; font-family:'DM Mono',monospace; font-size:10px; color:var(--design-accent); letter-spacing:.08em; gap:6px }
+.g-overlay svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2 }
+.g-slot:hover .g-overlay { opacity:1 }
+
+/* Lightbox */
+#lightbox { position:fixed; inset:0; z-index:600; background:rgba(0,0,0,.93); display:none; align-items:center; justify-content:center; flex-direction:column; gap:20px }
+#lightbox.open { display:flex }
+#lightbox img  { max-width:88vw; max-height:78vh; object-fit:contain; border-radius:4px; box-shadow:0 20px 80px rgba(0,0,0,.8) }
+.lb-close { position:absolute; top:24px; right:32px; font-family:'DM Mono',monospace; font-size:12px; color:var(--muted); cursor:pointer; letter-spacing:.1em; transition:color .2s; display:flex; align-items:center; gap:6px }
+.lb-close svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2 }
+.lb-close:hover { color:var(--design-accent) }
+.lb-nav  { display:flex; gap:16px; align-items:center }
+.lb-btn  { padding:8px 20px; background:rgba(255,255,255,.06); border:1px solid var(--border); border-radius:4px; color:var(--muted); font-family:'DM Mono',monospace; font-size:12px; cursor:pointer; transition:border-color .2s,color .2s }
+.lb-btn:hover { border-color:var(--design-accent); color:var(--design-accent) }
+.lb-count { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted) }
+
+/* ============================================================
+   EXPERIENCE
+   ============================================================ */
+.experience { background:var(--surface) }
+.timeline { margin-top:56px; position:relative }
+.timeline::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:var(--border) }
+.titem { padding-left:44px; padding-bottom:25px; position:relative }
+.titem:last-child { padding-bottom:0 }
+.tdot    { position:absolute; left:-5px; top:6px; width:11px; height:11px; background:var(--bg); border:2px solid var(--accent); border-radius:50%; transition:border-color var(--spd) }
+.tperiod { font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); letter-spacing:.08em; margin-bottom:8px; transition:color var(--spd) }
+.trole   { font-family:'Playfair Display',serif; font-size:21px; font-weight:700; margin-bottom:4px }
+.tcompany{ color:var(--muted); font-size:15px; margin-bottom:14px }
+.tdesc   { color:var(--muted); line-height:1.7; font-size:15px; max-width:640px }
+.t-bullets { margin-top:10px; padding-left:0; list-style:none; display:flex; flex-direction:column; gap:6px }
+.t-bullets li { color:var(--muted); font-size:14px; line-height:1.6; padding-left:16px; position:relative }
+.t-bullets li::before { content:'—'; position:absolute; left:0; color:var(--accent); font-family:'DM Mono',monospace; font-size:12px }
+
+/* Achievement badge */
+.t-achievement { display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 16px; background:rgba(56,217,169,.08); border:1px solid rgba(56,217,169,.2); border-radius:4px }
+.t-achievement-text { font-family:'DM Mono',monospace; font-size:11px; color:var(--data-accent); letter-spacing:.06em }
+
+/* Certificate preview */
+.t-cert-wrap { margin-top:20px; max-width:640px }
+.t-cert-label { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.12em; margin-bottom:10px }
+.t-cert-frame {
+  position:relative; overflow:hidden;
+  aspect-ratio:1754/1240;         /* ukuran asli sertifikat landscape */
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  cursor:pointer;
+  transition:border-color .3s, box-shadow .3s;
+}
+.t-cert-frame.portrait {
+  aspect-ratio:1240/1754;
+  max-width:320px;
+}
+.t-cert-frame.transkrip {
+  aspect-ratio:1466/1897;
+  max-width:480px;
+}
+.t-cert-frame:hover { border-color:var(--data-accent); box-shadow:0 8px 32px rgba(56,217,169,.15) }
+.t-cert-frame img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s }
+.t-cert-frame:hover img { transform:scale(1.03) }
+.t-cert-overlay {
+  position:absolute; inset:0;
+  background:rgba(0,0,0,.5);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  opacity:0; transition:opacity .3s;
+  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.1em; color:#fff;
+}
+.t-cert-overlay svg { width:14px; height:14px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.t-cert-frame:hover .t-cert-overlay { opacity:1 }
+/* Empty state */
+.t-cert-empty {
+  width:100%; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  color:var(--border); font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.08em;
+  border:1px dashed var(--border); border-radius:8px;
+  padding:32px; text-align:center; box-sizing:border-box;
+}
+.t-cert-empty svg { width:28px; height:28px; stroke:currentColor; fill:none; stroke-width:1.5; opacity:.4 }
+
+/* ============================================================
+   CERTIFICATIONS (new section)
+   ============================================================ */
+.certs { background:var(--bg) }
+.cert-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:48px }
+.cert-item { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:20px 22px; transition:border-color .3s,transform .3s }
+.cert-item:hover { border-color:var(--accent); transform:translateY(-3px) }
+.cert-tag  { font-family:'DM Mono',monospace; font-size:9px; color:var(--accent); letter-spacing:.1em; margin-bottom:8px; transition:color var(--spd) }
+.cert-name { font-size:14px; color:var(--text); line-height:1.5; font-weight:500 }
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact { text-align:center }
+.contact-inner { max-width:640px; margin:0 auto }
+.contact-email { font-family:'Playfair Display',serif; font-size:clamp(22px,3.5vw,42px); font-weight:700; color:var(--accent); text-decoration:none; display:block; margin:40px 0; transition:color var(--spd),letter-spacing .3s }
+.contact-email:hover { letter-spacing:.02em }
+.contact-links { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-top:32px }
+.clink { font-family:'DM Mono',monospace; font-size:13px; color:var(--muted); text-decoration:none; transition:color .3s }
+.clink:hover { color:var(--accent) }
+.contact-phone { font-family:'DM Mono',monospace; font-size:16px; color:var(--muted); margin-top:8px; letter-spacing:.05em }
+
+footer { padding:36px 60px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center }
+footer span { font-family:'DM Mono',monospace; font-size:12px; color:var(--muted) }
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader { position:fixed; inset:0; background:var(--bg); z-index:9999; display:flex; align-items:center; justify-content:center; flex-direction:column; transition:opacity .8s,visibility .8s }
+.loader-text { font-family:'Playfair Display',serif; font-size:14px; color:var(--muted); letter-spacing:.2em; margin-bottom:24px }
+.loader-bar  { width:200px; height:1px; background:var(--border); position:relative; overflow:hidden }
+.loader-fill { position:absolute; top:0; left:0; height:100%; background:var(--accent); animation:loadFill 1.8s ease forwards }
+#loader.hide { opacity:0; visibility:hidden }
+
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .8s ease,transform .8s ease }
+.reveal.visible { opacity:1; transform:translateY(0) }
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+@keyframes fadeUp    { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes loadFill  { from{width:0} to{width:100%} }
+@keyframes scrollLine{ from{left:-100%} to{left:100%} }
+@keyframes marquee   { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+@keyframes barPulse  { 0%,100%{opacity:.35;transform:scaleY(.85)} 50%{opacity:.8;transform:scaleY(1)} }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:960px) {
+  nav,.hero,section,footer { padding-left:24px; padding-right:24px }
+  .about-grid { grid-template-columns:1fr; gap:40px }
+  .data-grid,.design-grid,.proj-grid,.cert-grid { grid-template-columns:1fr }
+  .design-grid .dc-d:first-child,.proj-card.wide { grid-column:1 }
+  .hero-stats,.hero-scroll { display:none }
+  .nav-links { display:none }
+  .projects-header { flex-direction:column; gap:16px; align-items:flex-start }
+  .exp-tab { padding:14px 24px; font-size:12px }
+  .mode-switcher { right:10px }
+}
+
+/* ============================================================
+   TECH STACK / SKILLS
+   ============================================================ */
+.skills { background:var(--bg) }
+.skills-intro { color:var(--muted); font-size:15px; line-height:1.7; margin-top:12px; max-width:560px }
+.skills-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:52px; }
+.skill-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px 20px 22px; display:flex; flex-direction:column; align-items:center; gap:14px; position:relative; overflow:hidden; transition:border-color .3s, transform .3s, box-shadow .3s; cursor:default; }
+.skill-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,var(--glow),transparent); opacity:0; transition:opacity .4s; }
+.skill-card:hover { border-color:var(--accent); transform:translateY(-6px); box-shadow:0 16px 48px rgba(0,0,0,.35), 0 0 0 1px var(--accent); }
+.skill-card:hover::before { opacity:1 }
+.skill-logo { width:72px; height:72px; border-radius:16px; background:var(--surface); border:1px solid var(--border); overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:border-color .3s, box-shadow .3s; }
+.skill-card:hover .skill-logo { border-color:var(--accent); box-shadow:0 0 20px var(--glow); }
+.skill-logo img { width:100%; height:100%; object-fit:contain; display:block; padding:12px; }
+.skill-logo-fallback { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:12px; font-weight:500; color:var(--muted); letter-spacing:.06em; text-align:center; }
+.skill-name { font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; color:var(--text); text-align:center; }
+.skill-cat { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.1em; color:var(--accent); text-align:center; transition:color var(--spd); }
+.skill-dot { position:absolute; top:12px; right:14px; width:5px; height:5px; border-radius:50%; background:var(--accent); opacity:0; transition:opacity .3s; }
+.skill-card:hover .skill-dot { opacity:1 }
+@media(max-width:960px) { .skills-grid { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body data-mode="data">
+
+<!-- Loader -->
+<div id="loader">
+  <p class="loader-text">LOADING PORTFOLIO</p>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<div id="mode-wipe"></div>
+
+<!-- ============================================================
+     MODE SWITCHER
+     ============================================================ -->
+<div class="mode-switcher">
+  <span class="sw-label sw-data">DATA</span>
+  <div class="sw-track" onclick="toggleMode()">
+    <div class="sw-fill"></div>
+    <div class="sw-thumb"></div>
+    <div class="sw-slots">
+      <div class="sw-slot sl-d">DATA</div>
+      <div class="sw-slot sl-de">DESIGN</div>
+    </div>
+  </div>
+  <span class="sw-label sw-design">DESIGN</span>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">ADZ.</div>
+  <ul class="nav-links">
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#expertise">Keahlian</a></li>
+    <li><a href="#projects">Proyek</a></li>
+    <li><a href="#experience">Pengalaman</a></li>
+    <li><a href="#certs">Sertifikasi</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Kontak</a></li>
+  </ul>
+  <div class="mode-badge" id="navBadge">DATA MODE</div>
+</nav>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="hero-tag" id="heroTag">Data Analyst · Data Science · Data Visualization</div>
+  <h1 class="hero-title">
+    <span class="line">Ananda</span>
+    <span class="line acc">Dafa Zaky</span>
+    <span class="line stroke">Portfolio</span>
+  </h1>
+
+  <div class="hero-sub-wrap">
+    <div class="hero-sub">
+      <span class="sub-line">Mengubah data publik menjadi insight strategis</span>
+      <span class="sub-line">Mengubah ide menjadi visual yang bercerita</span>
+    </div>
+  </div>
+
+  <div class="hero-desc">
+    <span class="desc-l desc-data">Data analyst dengan pengalaman nyata menangani dataset nasional 34 provinsi di BPS RI — dari clustering, forecasting, hingga NLP sentiment analysis.</span>
+    <span class="desc-l desc-design">Desainer visual yang memadukan data storytelling dengan estetika — menciptakan poster dan identitas visual yang komunikatif dan berkesan.</span>
+  </div>
+
+  <div class="hero-actions">
+    <a href="#projects" class="btn-primary">Lihat Proyek</a>
+    <a href="#contact" class="btn-ghost">Hubungi Saya</a>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>SCROLL</div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num" id="s1n">2</div><div class="stat-label" id="s1l">Project</div></div>
+    <div class="stat"><div class="stat-num" id="s2n">3.70</div><div class="stat-label" id="s2l">IPK / 4.00</div></div>
+    <div class="stat"><div class="stat-num" id="s3n">92.07</div><div class="stat-label" id="s3l">Nilai Magang BPS</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="m-group">
+      <span class="g-data"><span class="m-item">Python</span><span class="m-sep">✦</span><span class="m-item">SQL</span><span class="m-sep">✦</span><span class="m-item">R</span><span class="m-sep">✦</span><span class="m-item">Pandas</span><span class="m-sep">✦</span><span class="m-item">Scikit-learn</span><span class="m-sep">✦</span><span class="m-item">ARIMA</span><span class="m-sep">✦</span><span class="m-item">Prophet</span><span class="m-sep">✦</span><span class="m-item">K-Means</span><span class="m-sep">✦</span><span class="m-item">Seaborn</span><span class="m-sep">✦</span></span>
+      <span class="g-design"><span class="m-item">Adobe Photoshop</span><span class="m-sep">✦</span><span class="m-item">Logo Design</span><span class="m-sep">✦</span><span class="m-item">Poster</span><span class="m-sep">✦</span><span class="m-item">Data Storytelling</span><span class="m-sep">✦</span><span class="m-item">Infografis</span><span class="m-sep">✦</span><span class="m-item">Visual Communication</span><span class="m-sep">✦</span></span>
+    </div>
+    <div class="m-group">
+      <span class="g-data"><span class="m-item">Python</span><span class="m-sep">✦</span><span class="m-item">SQL</span><span class="m-sep">✦</span><span class="m-item">R</span><span class="m-sep">✦</span><span class="m-item">Pandas</span><span class="m-sep">✦</span><span class="m-item">Scikit-learn</span><span class="m-sep">✦</span><span class="m-item">ARIMA</span><span class="m-sep">✦</span><span class="m-item">Prophet</span><span class="m-sep">✦</span><span class="m-item">K-Means</span><span class="m-sep">✦</span><span class="m-item">Seaborn</span><span class="m-sep">✦</span></span>
+      <span class="g-design"><span class="m-item">Adobe Photoshop</span><span class="m-sep">✦</span><span class="m-item">Logo Design</span><span class="m-sep">✦</span><span class="m-item">Poster</span><span class="m-sep">✦</span><span class="m-item">Data Storytelling</span><span class="m-sep">✦</span><span class="m-item">Infografis</span><span class="m-sep">✦</span><span class="m-item">Visual Communication</span><span class="m-sep">✦</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ABOUT
+     ============================================================ -->
+<section class="about" id="about">
+  <div class="sec-tag">01 — TENTANG SAYA</div>
+  <h2 class="sec-title reveal">Who<br>I <em style="color:var(--accent);font-style:italic">Am?</em></h2>
+
+  <div class="about-grid">
+
+    <!-- LANYARD ID CARD -->
+    <div class="lanyard-wrap reveal">
+      <div class="lanyard-rope"></div>
+      <div class="lanyard-clip"></div>
+      <div class="id-card">
+        <div class="card-header">
+          <div class="card-header-pat"></div>
+          <div class="card-badge">MAHASISWA</div>
+        </div>
+
+        <div class="card-photo-wrap">
+          <img src="FotoProfil.jpg" alt="Ananda Dafa Zaky"
+               onerror="this.style.display='none';document.getElementById('photoFallback').style.display='flex'">
+          <div class="photo-fallback" id="photoFallback">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <circle cx="19" cy="15" r="8" stroke="#6e6e8a" stroke-width="1.5"/>
+              <path d="M4 36c0-8.284 6.716-15 15-15s15 6.716 15 15" stroke="#6e6e8a" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="card-name">Ananda Dafa Zaky</div>
+          <div class="card-role" id="cardRole">Data Analyst · Data Science<br>Data Visualization</div>
+          <div class="card-divider"></div>
+          <div class="card-rows">
+            <div class="card-row">
+              <div class="ci"><div class="ci-label">LOKASI</div><div class="ci-value">Depok, Jawa Barat</div></div>
+              <div class="ci"><div class="ci-label">STATUS</div><div class="ci-value" style="color:var(--data-accent)">Aktif</div></div>
+            </div>
+            <div class="card-row">
+              <div class="ci"><div class="ci-label">INSTITUSI</div><div class="ci-value"><img src="sttnf.png" alt="STT NF" style="height:45px;object-fit:contain""></div></div>
+              <div class="ci"><div class="ci-label">IPK</div><div class="ci-value">3.70 / 4.00</div></div>
+            </div>
+          </div>
+          <div class="card-barcode">
+            <div class="barcode-lines" id="barcodeLines"></div>
+            <div class="card-id">06 April 2004</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT TEXT -->
+    <div class="about-content reveal">
+      <p class="about-text">
+        Halo! Saya <strong>Ananda Dafa Zaky</strong>, mahasiswa Teknik Informatika semester 6 di Sekolah Tinggi Teknologi Terpadu Nurul Fikri dengan fokus mendalam pada <em>Data Analysis</em>, <em>Data Science</em>, dan <em>Data Visualization</em>.
+      </p>
+      <p class="about-text">
+        Saya telah membuktikan kemampuan nyata melalui magang MBKM di <strong>Badan Pusat Statistik (BPS) RI</strong> — menangani dataset nasional 34 provinsi, membangun pipeline analisis otomatis, hingga mengembangkan model forecasting dan NLP sentiment analysis. Hasilnya: <strong>nilai Outstanding Grade A (92.07)</strong>.
+      </p>
+      <p class="about-text">
+        Di luar data, saya juga memiliki keahlian di bidang <em>Visual Design</em> menggunakan Adobe Photoshop — menciptakan logo, poster, dan materi komunikasi visual yang digunakan secara resmi di BPS RI.
+      </p>
+
+      <div class="about-facts">
+        <div class="fact-item">
+          <div class="fact-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><div class="fact-label">BERBASIS DI</div><div class="fact-value">Depok, Jawa Barat</div></div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+          <div><div class="fact-label">PENDIDIKAN</div><div class="fact-value">S1 Teknik Informatika, STT NF</div></div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
+          <div><div class="fact-label">TERSEDIA UNTUK</div><div class="fact-value">Internship & Freelance</div></div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg></div>
+          <div><div class="fact-label">BAHASA</div><div class="fact-value">Indonesia, English, Arab</div></div>
+        </div>
+      </div>
+
+      <div class="about-quote">
+        <p class="quote-text">"Data berbicara dalam bahasa angka, design menerjemahkannya menjadi makna."</p>
+        <p class="quote-author">— Filosofi Kerja Saya</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     EXPERTISE
+     ============================================================ -->
+<section class="expertise" id="expertise">
+  <div class="sec-tag">02 — KEAHLIAN UTAMA</div>
+  <h2 class="sec-title reveal">Dua dunia,<br>satu <em style="color:var(--accent);font-style:italic">visi.</em></h2>
+
+  <div class="exp-switcher reveal">
+    <div class="exp-slider"></div>
+    <button class="exp-tab active" id="tabData" onclick="switchTab('data')">Data &amp; Analytics</button>
+    <button class="exp-tab" id="tabDesign" onclick="switchTab('design')">Visual Design</button>
+  </div>
+
+  <div class="exp-panels">
+
+    <!-- DATA PANEL -->
+    <div class="exp-panel on" id="panelData">
+      <div class="data-grid">
+        <div class="dc">
+          <h3 class="dc-title">Data Analysis & EDA</h3>
+          <p class="dc-desc">Pembersihan, validasi, dan eksplorasi data skala besar — termasuk analisis statistik deskriptif, inferensial, uji normalitas, t-test, ANOVA, dan deteksi outlier.</p>
+          <div class="dc-tools"><span class="dtag">Python</span><span class="dtag">Pandas</span><span class="dtag">NumPy</span><span class="dtag">Scipy</span><span class="dtag">MySQL</span></div>
+          <div class="mini-chart">
+            <div class="bar" style="height:65%"></div><div class="bar" style="height:85%"></div>
+            <div class="bar" style="height:55%"></div><div class="bar" style="height:92%"></div>
+            <div class="bar" style="height:72%"></div><div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:60%"></div>
+          </div>
+        </div>
+        <div class="dc">
+          <h3 class="dc-title">Machine Learning & Clustering</h3>
+          <p class="dc-desc">Implementasi K-Means clustering dengan StandardScaler dan PCA, validasi cluster (Silhouette, Davies-Bouldin, Calinski-Harabasz), dan pembuatan model prediktif.</p>
+          <div class="dc-tools"><span class="dtag">Scikit-learn</span><span class="dtag">PCA</span><span class="dtag">K-Means</span><span class="dtag">C50</span><span class="dtag">R</span></div>
+          <div class="sbars">
+            <div><div class="sbar-label"><span>Clustering & Segmentation</span><span>90%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:90%"></div></div></div>
+            <div><div class="sbar-label"><span>ML Modeling</span><span>82%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:82%"></div></div></div>
+            <div><div class="sbar-label"><span>Statistical Analysis</span><span>88%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:88%"></div></div></div>
+          </div>
+        </div>
+        <div class="dc">
+          <h3 class="dc-title">Time Series & Forecasting</h3>
+          <p class="dc-desc">Membangun dan membandingkan model ARIMA, Exponential Smoothing (ETS), dan Prophet untuk forecasting — lengkap dengan uji stasioneritas ADF dan evaluasi MAE, RMSE, MAPE.</p>
+          <div class="dc-tools"><span class="dtag">ARIMA</span><span class="dtag">Prophet</span><span class="dtag">Statsmodels</span><span class="dtag">ETS</span></div>
+          <div class="sbars">
+            <div><div class="sbar-label"><span>Time Series Forecasting</span><span>87%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:87%"></div></div></div>
+            <div><div class="sbar-label"><span>Model Evaluation</span><span>85%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:85%"></div></div></div>
+          </div>
+        </div>
+        <div class="dc">
+          <h3 class="dc-title">Data Visualization & NLP</h3>
+          <p class="dc-desc">Visualisasi analitik (trend charts, heatmaps, PCA scatter plots, cluster profiling) dengan Matplotlib &amp; Seaborn. Analisis sentimen NLP pada data teks tidak terstruktur.</p>
+          <div class="dc-tools"><span class="dtag">Matplotlib</span><span class="dtag">Seaborn</span><span class="dtag">ggplot2</span><span class="dtag">NLP</span><span class="dtag">Tableau</span></div>
+          <div class="sbars">
+            <div><div class="sbar-label"><span>Data Visualization</span><span>92%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:92%"></div></div></div>
+            <div><div class="sbar-label"><span>NLP & Text Analysis</span><span>78%</span></div><div class="sbar-track"><div class="sbar-fill fill-data" style="--w:78%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESIGN PANEL -->
+    <div class="exp-panel off" id="panelDesign">
+      <div class="design-grid">
+        <div class="dc-d">
+          <h3 class="dc-title">Visual Design & Data Storytelling</h3>
+          <p class="dc-desc">Merancang materi komunikasi visual yang profesional — logo, poster institusi, infografis data, dan konten media sosial yang menyampaikan informasi secara estetis dan tepat sasaran. Semua karya dibuat menggunakan Adobe Photoshop dan digunakan secara resmi di BPS RI.</p>
+          <div class="dc-tools"><span class="dtag-d">Adobe Photoshop</span><span class="dtag-d">Logo Design</span><span class="dtag-d">Poster Design</span><span class="dtag-d">Infografis</span></div>
+          <div class="palette">
+            <div class="swatch" style="background:#1a5276"></div>
+            <div class="swatch" style="background:#2471a3"></div>
+            <div class="swatch" style="background:#f39c12"></div>
+            <div class="swatch" style="background:#e74c3c"></div>
+            <div class="swatch" style="background:#27ae60"></div>
+            <div class="swatch" style="background:#8e44ad"></div>
+          </div>
+        </div>
+        <div class="dc-d">
+          <h3 class="dc-title">Brand & Identity Design</h3>
+          <p class="dc-desc">Merancang identitas visual sistem — logo SmelTer (Sistem Manajemen dan Evaluasi Layanan Terpadu) BPS RI dalam berbagai varian dan kebutuhan penggunaan.</p>
+          <div class="dc-tools"><span class="dtag-d">Adobe Photoshop</span><span class="dtag-d">Logo</span><span class="dtag-d">Brand System</span></div>
+          <div class="sbars">
+            <div><div class="sbar-label"><span>Logo Design</span><span>85%</span></div><div class="sbar-track"><div class="sbar-fill fill-design" style="--w:85%"></div></div></div>
+            <div><div class="sbar-label"><span>Brand Consistency</span><span>82%</span></div><div class="sbar-track"><div class="sbar-fill fill-design" style="--w:82%"></div></div></div>
+          </div>
+        </div>
+        <div class="dc-d">
+          <h3 class="dc-title">Social Media & Print Design</h3>
+          <p class="dc-desc">Desain poster untuk media sosial Instagram Perpustakaan BPS, poster Hari Statistik Nasional, poster Tahun Baru 2026, dan poster dokumentasi anak magang yang dipajang resmi di ruangan BPS RI.</p>
+          <div class="dc-tools"><span class="dtag-d">Poster</span><span class="dtag-d">Instagram</span><span class="dtag-d">Print</span></div>
+          <div class="sbars">
+            <div><div class="sbar-label"><span>Social Media Design</span><span>88%</span></div><div class="sbar-track"><div class="sbar-fill fill-design" style="--w:88%"></div></div></div>
+            <div><div class="sbar-label"><span>Print Design</span><span>84%</span></div><div class="sbar-track"><div class="sbar-fill fill-design" style="--w:84%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     PROJECTS
+     ============================================================ -->
+<section id="projects">
+  <div class="projects-header">
+    <div>
+      <div class="sec-tag">03 — PROYEK PILIHAN</div>
+      <h2 class="sec-title reveal">Karya terbaik<br>saya.</h2>
+    </div>
+    <div class="ptabs">
+      <button class="ptab active" onclick="filterProj('all',this)">Semua</button>
+      <button class="ptab" onclick="filterProj('data',this)">Data</button>
+      <button class="ptab" onclick="filterProj('design',this)">Design</button>
+    </div>
+  </div>
+
+  <div class="proj-grid" id="projGrid">
+
+    <!-- ══ DATA PROJECT 1 ══ -->
+    <div class="proj-card show wide" data-type="data">
+      <div class="proj-data-top">
+        <div class="pnum">01 / FEATURED · MAGANG BPS RI</div>
+        <span class="pbadge bd">DATA</span>
+        <h3 class="ptitle">Analysis of Indonesia's Public Service Quality Index (PEKPPP) 2023–2025</h3>
+        <p class="pdesc">Analisis end-to-end Indeks Kualitas Layanan Publik Indonesia menggunakan dataset nasional 34 provinsi (2023–2025). Mencakup pipeline otomatis Python, analisis statistik inferensial, K-Means clustering dengan PCA, time-series forecasting, dan NLP sentiment analysis pada komentar verifikasi layanan.</p>
+        <div class="ptags">
+          <span class="ptag">Python</span><span class="ptag">Pandas</span><span class="ptag">Scikit-learn</span>
+          <span class="ptag">K-Means</span><span class="ptag">PCA</span><span class="ptag">ARIMA</span>
+          <span class="ptag">NLP</span><span class="ptag">Seaborn</span><span class="ptag">Matplotlib</span>
+        </div>
+      </div>
+      <div class="proj-links">
+        <!-- Google Colab -->
+        <div class="plb-wrap">
+          <button class="plb has-link" onclick="window.open('https://colab.research.google.com/drive/1m_EiH9Jgg9DaOEcZSR7kKCO7KkUUQ2bX?usp=sharing','_blank')">
+            <span class="plb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="9" y1="13" x2="15" y2="13"/>
+                <line x1="9" y1="17" x2="13" y2="17"/>
+              </svg>
+            </span>
+            <span class="plb-name">Google Colab</span>
+            <span class="plb-dot"></span>
+          </button>
+        </div>
+        <!-- GitHub -->
+        <div class="plb-wrap">
+          <button class="plb" id="b-p1-github" onclick="openPopup('p1','github',event)">
+            <span class="plb-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </span>
+            <span class="plb-name">GitHub</span>
+            <span class="plb-dot"></span>
+          </button>
+          <div class="plb-popup" id="pop-p1-github">
+            <div class="popup-label">LINK GITHUB REPOSITORY</div>
+            <input class="popup-input" id="in-p1-github" placeholder="https://github.com/...">
+            <div class="popup-actions">
+              <button class="popup-save" onclick="saveLink('p1','github')">Simpan &amp; Buka</button>
+              <button class="popup-cancel" onclick="closePopups()">Batal</button>
+            </div>
+          </div>
+        </div>
+        <!-- BPS Info -->
+        <div class="plb-wrap">
+          <button class="plb" style="cursor:default;opacity:.6" title="Data asli milik BPS RI — tidak dapat dipublikasikan">
+            <span class="plb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+            </span>
+            <span class="plb-name">Data Konfidensial</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DATA PROJECT 2 ══ -->
+    <div class="proj-card show" data-type="data">
+      <div class="proj-data-top">
+        <div class="pnum">02 · PROYEK SEMESTER 4</div>
+        <span class="pbadge bd">DATA</span>
+        <h3 class="ptitle">Sales Forecasting for a Leading Indonesian Minimarket 2023–2025</h3>
+        <p class="pdesc">Forecasting penjualan bulanan minimarket Indonesia menggunakan data asli perusahaan. Membangun dan membandingkan model ARIMA, ETS, dan Prophet — dilengkapi uji ADF, evaluasi MAE/RMSE/MAPE, dan visualisasi tren serta interval prediksi.</p>
+        <div class="ptags">
+          <span class="ptag">Python</span><span class="ptag">ARIMA</span><span class="ptag">Prophet</span>
+          <span class="ptag">ETS</span><span class="ptag">Statsmodels</span><span class="ptag">Matplotlib</span>
+        </div>
+      </div>
+      <div class="proj-links">
+        <!-- Google Colab -->
+        <div class="plb-wrap">
+          <button class="plb has-link" onclick="window.open('https://colab.research.google.com/drive/17HcT5XtVHNgsKXDLaR-2RyJBqyWl-3uE?usp=sharing','_blank')">
+            <span class="plb-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="9" y1="13" x2="15" y2="13"/>
+                <line x1="9" y1="17" x2="13" y2="17"/>
+              </svg>
+            </span>
+            <span class="plb-name">Google Colab</span>
+            <span class="plb-dot"></span>
+          </button>
+        </div>
+        <div class="plb-wrap">
+          <button class="plb" id="b-p2-github" onclick="openPopup('p2','github',event)">
+            <span class="plb-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></span>
+            <span class="plb-name">GitHub</span><span class="plb-dot"></span>
+          </button>
+          <div class="plb-popup" id="pop-p2-github">
+            <div class="popup-label">LINK GITHUB REPOSITORY</div>
+            <input class="popup-input" id="in-p2-github" placeholder="https://github.com/...">
+            <div class="popup-actions"><button class="popup-save" onclick="saveLink('p2','github')">Simpan &amp; Buka</button><button class="popup-cancel" onclick="closePopups()">Batal</button></div>
+          </div>
+        </div>
+        <div class="plb-wrap">
+          <button class="plb" style="cursor:default;opacity:.6" title="Menggunakan data asli perusahaan — bersifat konfidensial">
+            <span class="plb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span>
+            <span class="plb-name">Data Konfidensial</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DESIGN: Logo SmelTer ══ -->
+    <div class="proj-card show" data-type="design">
+      <div class="proj-design-top">
+        <div class="pnum">03 · MAGANG BPS RI</div>
+        <span class="pbadge bde">DESIGN</span>
+        <h3 class="ptitle">Logo SmelTer — Sistem Manajemen dan Evaluasi Layanan Terpadu BPS RI</h3>
+        <p class="pdesc">Perancangan logo resmi untuk sistem internal BPS RI dalam 3 varian desain — mencerminkan profesionalisme institusi statistik nasional.</p>
+        <div class="ptags"><span class="ptag">Adobe Photoshop</span><span class="ptag">Logo Design</span><span class="ptag">Brand Identity</span></div>
+      </div>
+     
+      <div class="design-gallery" style="grid-template-columns:repeat(3,1fr)">
+        <div class="g-slot" onclick="openLB('d1',0,event)">
+          <img src="Logo1.png" alt="Logo SmelTer Varian 1" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Logo Varian 1</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot" onclick="openLB('d1',1,event)">
+          <img src="Logo3.png" alt="Logo SmelTer Varian 2" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Logo Varian 2</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot" onclick="openLB('d1',2,event)">
+          <img src="Logo2.png" alt="Logo SmelTer Varian 3" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Logo Varian 3</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DESIGN: Poster Diseminasix ══ -->
+    <div class="proj-card show" data-type="design">
+      <div class="proj-design-top">
+        <div class="pnum">04 · MAGANG BPS RI</div>
+        <span class="pbadge bde">DESIGN</span>
+        <h3 class="ptitle">Poster Pemenang Lomba Diseminasix BPS RI</h3>
+        <p class="pdesc">4 poster pengumuman pemenang lomba Diseminasix yang ditampilkan secara resmi di lingkungan Direktorat Diseminasi Statistik — dirancang dengan standar komunikasi institusi pemerintah.</p>
+        <div class="ptags"><span class="ptag">Adobe Photoshop</span><span class="ptag">Poster Design</span><span class="ptag">Event</span></div>
+      </div>
+      
+      <div class="design-gallery" style="grid-template-columns:repeat(4,1fr)">
+        <div class="g-slot portrait-a4" onclick="openLB('d2',0,event)">
+          <img src="JUARA PING PONG PEREMPUAN.jpg" alt="Poster Diseminasix 1" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Poster 1</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot portrait-a4" onclick="openLB('d2',1,event)">
+          <img src="JUARA PING PONG LAKI-LAKI.jpg" alt="Poster Diseminasix 2" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Poster 2</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot portrait-a4" onclick="openLB('d2',2,event)">
+          <img src="JUARA CATUR.jpg" alt="Poster Diseminasix 3" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Poster 3</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot portrait-a4" onclick="openLB('d2',3,event)">
+          <img src="JUARA PING PONG CAMPURAN GANDA.jpg" alt="Poster Diseminasix 4" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Poster 4</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DESIGN: Poster Lainnya ══ -->
+    <div class="proj-card show wide" data-type="design">
+      <div class="proj-design-top">
+        <div class="pnum">05 · MAGANG BPS RI</div>
+        <span class="pbadge bde">DESIGN</span>
+        <h3 class="ptitle">Poster Resmi BPS RI — Hari Statistik, Instagram &amp; Dokumentasi Magang</h3>
+        <p class="pdesc">Koleksi poster resmi yang dibuat dan digunakan oleh BPS RI: Poster Hari Statistik Nasional, Poster Instagram Perpustakaan BPS (Pengumuman &amp; Tahun Baru), dan Poster Dokumentasi Anak Magang yang dipajang di ruangan Perpustakaan dan Dokumentasi Statistik — seluruhnya dibuat dengan memperhatikan identitas visual BPS, konsistensi warna, dan tipografi.</p>
+        <div class="ptags"><span class="ptag">Adobe Photoshop</span><span class="ptag">Instagram Design</span><span class="ptag">Print Design</span><span class="ptag">Institutional</span></div>
+      </div>
+      
+      <div class="design-gallery" style="grid-template-columns:repeat(4,1fr);align-items:start">
+        <div class="g-slot portrait-a3" onclick="openLB('d3',0,event)">
+          <img src="POSTER HSN 2025 copy 2.jpg" alt="Poster Hari Statistik Nasional" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Hari Statistik</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot portrait-ig" onclick="openLB('d3',1,event)">
+          <img src="Poster Pemberitahuan Tutup Layanan 2.jpg" alt="Poster Instagram Pengumuman" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>IG Pengumuman</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot portrait-ig" onclick="openLB('d3',2,event)">
+          <img src="Poster Tahun Baru.jpg" alt="Poster Instagram Tahun Baru" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>IG Tahun Baru</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+        <div class="g-slot landscape" onclick="openLB('d3',3,event)">
+          <img src="Poster Magangers_A3.jpg" alt="Poster Peserta Magang" onerror="this.parentElement.innerHTML='<div class=g-empty><svg viewBox=\'0 0 24 24\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><path d=\'M21 15l-5-5L5 21\'/></svg>Poster Magang</div>'">
+          <div class="g-overlay"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLB()">
+  <div class="lb-close" onclick="closeLB()">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    TUTUP
+  </div>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-nav" onclick="event.stopPropagation()">
+    <button class="lb-btn" onclick="lbNav(-1)">&#8592; Prev</button>
+    <span class="lb-count" id="lbCount">1 / 1</span>
+    <button class="lb-btn" onclick="lbNav(1)">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     EXPERIENCE
+     ============================================================ -->
+<section class="experience" id="experience">
+  <div class="sec-tag">04 — PENGALAMAN</div>
+  <h2 class="sec-title reveal">Perjalanan<br>profesional saya.</h2>
+  <div class="timeline">
+
+    <div class="titem reveal">
+      <div class="tdot"></div>
+      <div class="tperiod">AGUSTUS 2025 — JANUARI 2026</div>
+      <h3 class="trole">IT for Statistical Library &amp; Documentation Intern (MBKM)</h3>
+      <p class="tcompany">Badan Pusat Statistik (BPS) — Republik Indonesia · Jakarta</p>
+      <ul class="t-bullets">
+        <li>Relokasi dan penataan koleksi perpustakaan — mencocokkan data sistem digital dengan kondisi fisik buku, memperbaiki kode klasifikasi, memperbarui metadata, serta menata ulang koleksi agar mudah ditemukan kembali.</li>
+        <li>Quality control alih media publikasi — memeriksa ribuan file hasil scan buku (kelengkapan halaman, kualitas gambar/tabel, orientasi, dan kesesuaian metadata) menggunakan sistem website berbasis Excel untuk koordinasi perbaikan vendor.</li>
+        <li>Analisis data PEKPPP 2023–2025 menggunakan Python di Google Colab — data cleaning, standardisasi, analisis deskriptif/komparatif/tren antar 34 provinsi, dan visualisasi grafik untuk bahan evaluasi kinerja pelayanan publik.</li>
+        <li>Filtering data wilayah dan unit kerja dengan Pandas untuk kebutuhan pengembangan sistem website — memisahkan data berkode nol dan mengekspor ulang ke CSV bersih.</li>
+        <li>Analisis statistik inferensial — normality testing, outlier detection, confidence intervals, t-test, ANOVA, serta K-Means clustering dengan PCA dan validasi Silhouette, Davies-Bouldin, Calinski-Harabasz.</li>
+        <li>Pengembangan model time-series forecasting dan analisis NLP (sentiment classification &amp; keyword extraction) pada komentar verifikasi layanan publik.</li>
+        <li>Perancangan 10 materi visual menggunakan Adobe Photoshop — logo SMELTer (3 varian, dari sketsa manual hingga digital), poster Diseminasix, poster Hari Statistik Nasional, poster Tahun Baru 2026, poster dokumentasi anak magang, dan konten media sosial Instagram Perpustakaan BPS.</li>
+      </ul>
+      <div class="t-achievement">
+        <span class="t-achievement-text">Outstanding Performance — Grade A (92.07 / 100)</span>
+      </div>
+  
+<div class="t-cert-wrap">
+  <div class="t-cert-label">SERTIFIKAT MAGANG — BPS RI</div>
+  <div class="t-cert-frame" onclick="openCert('cert1',event)">
+    <img src="Sertifikat_Magang.jpg" alt="Sertifikat Magang BPS RI" id="certImg"
+         onerror="this.style.display='none';document.getElementById('certEmpty').style.display='flex'">
+    <div class="t-cert-empty" id="certEmpty" style="display:none">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+      Tambahkan sertifikat magang di sini
+    </div>
+    <div class="t-cert-overlay">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      LIHAT PENUH
+    </div>
+  </div>
+</div>
+
+<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:20px">
+
+  <div class="t-cert-wrap" style="margin-top:0">
+    <div class="t-cert-label">SURAT KETERANGAN — ANALISIS DATA PEKPPP</div>
+    <div class="t-cert-frame portrait" onclick="openCert('cert2',event)">
+      <img src="Surat Keterangan Badan Pusat Statistik.jpg" alt="Surat Keterangan Analisis Data PEKPPP" id="certImg2"
+           onerror="this.style.display='none';document.getElementById('certEmpty2').style.display='flex'">
+      <div class="t-cert-empty" id="certEmpty2" style="display:none">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+        Surat Keterangan PEKPPP
+      </div>
+      <div class="t-cert-overlay">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        LIHAT PENUH
+      </div>
+    </div>
+  </div>
+
+  <div class="t-cert-wrap" style="margin-top:0">
+    <div class="t-cert-label">SURAT KETERANGAN — LOGO SMELTER</div>
+    <div class="t-cert-frame portrait" onclick="openCert('cert3',event)">
+      <img src="Surat Keterangan Badan Pusat Statistik2.jpg" alt="Surat Keterangan Logo SMELTer" id="certImg3"
+           onerror="this.style.display='none';document.getElementById('certEmpty3').style.display='flex'">
+      <div class="t-cert-empty" id="certEmpty3" style="display:none">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+        Surat Keterangan Logo SMELTer
+      </div>
+      <div class="t-cert-overlay">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        LIHAT PENUH
+      </div>
+    </div>
+  </div>
+  <div class="t-cert-wrap" style="margin-top:20px">
+  <div class="t-cert-label">TRANSKRIP NILAI — BPS RI</div>
+  <div class="t-cert-frame transkrip" onclick="openCert('cert4',event)">
+    <img src="Transkrip Nilai BPS.jpg" alt="Transkrip Nilai BPS RI" id="certImg4"
+         onerror="this.style.display='none';document.getElementById('certEmpty4').style.display='flex'">
+    <div class="t-cert-empty" id="certEmpty4" style="display:none">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+      Tambahkan transkrip nilai di sini
+    </div>
+    <div class="t-cert-overlay">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      LIHAT PENUH
+    </div>
+  </div>
+ </div>
+ </div>
+</div>
+
+    <div class="titem reveal">
+      <div class="tdot"></div>
+      <div class="tperiod">MARET 2024 — MARET 2025</div>
+      <h3 class="trole">Divisi Pendidikan — HIMATI</h3>
+      <p class="tcompany">STT Terpadu Nurul Fikri · Depok</p>
+      <ul class="t-bullets">
+        <li>Membimbing mahasiswa junior melalui sesi pembelajaran tambahan untuk meningkatkan pemahaman akademik.</li>
+        <li>Menjabat sebagai Project Officer Oscar 1.0 — kompetisi Web Development dan Desain tingkat regional bagi siswa SMA/SMK se-Jabodetabek.</li>
+      </ul>
+    </div>
+
+    <div class="titem reveal">
+      <div class="tdot"></div>
+      <div class="tperiod">MARET 2024 — MARET 2025</div>
+      <h3 class="trole">Public Relations — Nurul Fikri Esport (NEST)</h3>
+      <p class="tcompany">STT Terpadu Nurul Fikri · Depok</p>
+      <ul class="t-bullets">
+        <li>Mengelola komunikasi media sosial dan koordinasi interaksi dengan peserta event esport.</li>
+      </ul>
+    </div>
+
+    <div class="titem reveal">
+      <div class="tdot"></div>
+      <div class="tperiod">NOVEMBER 2022 — MEI 2023</div>
+      <h3 class="trole">Guru Pengganti</h3>
+      <p class="tcompany">SMP Fatahillah · Depok</p>
+      <ul class="t-bullets">
+        <li>Mengajar mata pelajaran akademik dan tahsin Al-Qur'an sambil memastikan keterlibatan siswa secara aktif.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     CERTIFICATIONS
+     ============================================================ -->
+<section class="certs" id="certs">
+  <div class="sec-tag">05 — SERTIFIKASI</div>
+  <h2 class="sec-title reveal">Kompetensi yang<br><em style="color:var(--accent);font-style:italic">terverifikasi.</em></h2>
+  <div class="cert-grid">
+    <div class="cert-item">
+      <div class="cert-tag">MBKM · BPS RI</div>
+      <div class="cert-name">Internship Certificate — Badan Pusat Statistik (BPS), Republik Indonesia</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Customer Segmentation using Python</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Customer Churn Prediction Using Machine Learning (Python)</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Funnel Conversion Analysis using Python</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Margin and Stock Risk Analysis using Python</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Business Insight Visualization using Python</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Sales Spike Business Case Overview using Python</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Forecasting and Anomaly Detection using Python</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Data Science in Marketing: Customer Segmentation using R</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Data Science in Retail: Market Basket Analysis using R</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">Data Science in Finance: Credit Risk Analysis using R</div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-tag">BOOTCAMP · DQ LAB</div>
+      <div class="cert-name">SKU Funnel Data Mart using SQL</div>
+    </div>
+  </div>
+</section>
+
+<section class="skills" id="skills">
+  <div class="sec-tag">06 — TECH STACK</div>
+  <h2 class="sec-title reveal">Tools &amp; teknologi<br>yang saya <em style="color:var(--accent);font-style:italic">kuasai.</em></h2>
+  <p class="skills-intro reveal">Kumpulan tools dan teknologi yang saya gunakan sehari-hari dalam pekerjaan data analytics, data science, dan visual design.</p>
+
+  <div class="skills-grid">
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Python.png" alt="Python" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">PY</div>
+      </div>
+      <div class="skill-name">Python</div>
+      <div class="skill-cat">DATA &amp; ML</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="R.png" alt="R" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">R</div>
+      </div>
+      <div class="skill-name">R</div>
+      <div class="skill-cat">STATISTICAL COMPUTING</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Excel.png" alt="Microsoft Excel" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">XLS</div>
+      </div>
+      <div class="skill-name">Microsoft Excel</div>
+      <div class="skill-cat">DATA ANALYSIS</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="MySQL.png" alt="MySQL" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">SQL</div>
+      </div>
+      <div class="skill-name">MySQL</div>
+      <div class="skill-cat">DATABASE</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Google Colab.png" alt="Google Colab" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">COLAB</div>
+      </div>
+      <div class="skill-name">Google Colab</div>
+      <div class="skill-cat">NOTEBOOK &amp; COMPUTE</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Jupyter Notebook.png" alt="Jupyter Notebook" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">JNB</div>
+      </div>
+      <div class="skill-name">Jupyter Notebook</div>
+      <div class="skill-cat">NOTEBOOK &amp; COMPUTE</div>
+    </div>
+    
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Adobe Photoshop.png" alt="Adobe Photoshop" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">PS</div>
+      </div>
+      <div class="skill-name">Adobe Photoshop</div>
+      <div class="skill-cat">VISUAL DESIGN</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Canva.png" alt="Canva" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">CANVA</div>
+      </div>
+      <div class="skill-name">Canva</div>
+      <div class="skill-cat">VISUAL DESIGN</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="Figma.png" alt="Figma" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">FIGMA</div>
+      </div>
+      <div class="skill-name">Figma</div>
+      <div class="skill-cat">UI / PROTOTYPING</div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-dot"></div>
+      <div class="skill-logo">
+        <img src="VS.png" alt="Visual Studio Code" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="skill-logo-fallback" style="display:none">VSC</div>
+      </div>
+      <div class="skill-name">Visual Studio Code</div>
+      <div class="skill-cat">CODE EDITOR</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section id="contact" class="contact">
+  <div class="contact-inner">
+    <div class="sec-tag" style="justify-content:center">07 — KONTAK</div>
+    <h2 class="sec-title reveal">Let’s build &<br>grow together.</h2>
+    <p style="color:var(--muted);line-height:1.7;margin-top:16px" class="reveal">Saya terbuka untuk kesempatan magang maupun kolaborasi proyek yang memberikan dampak nyata serta ruang untuk terus belajar dan berkembang.</p>
+    <a href="mailto:dafazacky0604@gmail.com" class="contact-email reveal">dafazacky0604@gmail.com</a>
+    <p class="contact-phone">(+62) 851-1720-0406</p>
+    <div class="contact-links reveal">
+      <a href="https://linkedin.com/in/ananda-dafa-zaky" target="_blank" class="clink">LinkedIn</a>
+      <a href="https://github.com/DafaZaky135" target="_blank" class="clink">GitHub</a>
+      <a href="https://drive.google.com/file/d/1lBDZ0OL8ze7cKDAMnwjQObjlcyJRn_TA/view?usp=sharing" target="_blank" class="clink">Curriculum Vitae</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Ananda Dafa Zaky.</span>
+  <span id="footerMode">Data &amp; Design Portfolio</span>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ── Loader ── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    animateBars();
+    buildBarcode();
+  }, 1800);
+});
+
+/* ── Barcode ── */
+function buildBarcode() {
+  const el = document.getElementById('barcodeLines');
+  if (!el) return;
+  [2,1,3,1,2,1,1,3,2,1,3,2,1,1,2,3,1,2,1,3,2,1,2,1,3,1,2,1,1,2].forEach(w => {
+    const s = document.createElement('span');
+    s.style.cssText = `width:${w}px;height:100%`;
+    el.appendChild(s);
+  });
+}
+
+/* ── Cursor ── */
+const $c  = document.getElementById('cursor');
+const $tr = document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e => {
+  $c.style.left = e.clientX+'px'; $c.style.top = e.clientY+'px';
+  setTimeout(() => { $tr.style.left = e.clientX+'px'; $tr.style.top = e.clientY+'px'; }, 80);
+});
+
+/* ── Navbar ── */
+window.addEventListener('scroll', () =>
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 50));
+
+/* ── Scroll reveal ── */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      e.target.style.transitionDelay = (i * .08) + 's';
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: .1 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ── Smooth scroll ── */
+document.querySelectorAll('a[href^="#"]').forEach(a =>
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior:'smooth' });
+  }));
+
+/* ── Parallax ── */
+window.addEventListener('mousemove', e => {
+  const x = (e.clientX/innerWidth - .5) * 30, y = (e.clientY/innerHeight - .5) * 30;
+  document.querySelector('.orb1').style.transform = `translate(${x*.5}px,${y*.5}px)`;
+  document.querySelector('.orb2').style.transform = `translate(${-x*.3}px,${-y*.3}px)`;
+});
+
+/* ── Skill bars ── */
+function animateBars() {
+  document.querySelectorAll('.sbar-fill').forEach(b => {
+    b.classList.remove('go'); void b.offsetWidth;
+    setTimeout(() => b.classList.add('go'), 120);
+  });
+}
+
+/* ══════════════════════
+   MODE TOGGLE
+══════════════════════ */
+let mode = 'data';
+function toggleMode() { switchMode(mode === 'data' ? 'design' : 'data'); }
+
+function switchMode(m) {
+  if (m === mode) return;
+  const wipe = document.getElementById('mode-wipe');
+  wipe.classList.add('active');
+  setTimeout(() => {
+    mode = m;
+    document.body.setAttribute('data-mode', m);
+
+    document.getElementById('heroTag').textContent = m === 'data'
+      ? 'Data Analyst · Data Science · Data Visualization'
+      : 'Visual Design · Data Storytelling · Adobe Photoshop';
+
+    const s = {
+      data:   [['2','Project'],['3.70','IPK / 4.00'],['92.07','Nilai Magang BPS']],
+      design: [['11','Karya Desain'],['3','Logo Dirancang'],['8','Poster Resmi']]
+    };
+    s[m].forEach(([n,l], i) => {
+      document.getElementById(`s${i+1}n`).textContent = n;
+      document.getElementById(`s${i+1}l`).textContent = l;
+    });
+
+    document.getElementById('navBadge').textContent   = m === 'data' ? 'DATA MODE' : 'DESIGN MODE';
+    document.getElementById('footerMode').textContent = m === 'data' ? 'Data & Design Portfolio' : 'Design & Data Portfolio';
+    document.getElementById('cardRole').innerHTML = m === 'data'
+      ? 'Data Analyst · Data Science<br>Data Visualization'
+      : 'Visual Designer · Data Storytelling<br>Adobe Photoshop';
+
+    _switchTab(m);
+    document.querySelectorAll('.sbar-fill').forEach(b => b.classList.remove('go'));
+    setTimeout(animateBars, 200);
+    wipe.classList.remove('active');
+  }, 320);
+}
+
+/* ── Expertise tabs ── */
+function switchTab(tab) { _switchTab(tab); if (tab !== mode) switchMode(tab); }
+function _switchTab(tab) {
+  const pd  = document.getElementById('panelData');
+  const pde = document.getElementById('panelDesign');
+  const td  = document.getElementById('tabData');
+  const tde = document.getElementById('tabDesign');
+  if (tab === 'data') {
+    pd.classList.replace('off','on'); pde.classList.replace('on','off');
+    td.classList.add('active'); tde.classList.remove('active');
+    pd.querySelectorAll('.sbar-fill').forEach(b => { b.classList.remove('go'); setTimeout(() => b.classList.add('go'), 150); });
+  } else {
+    pde.classList.replace('off','on'); pd.classList.replace('on','off');
+    tde.classList.add('active'); td.classList.remove('active');
+    pde.querySelectorAll('.sbar-fill').forEach(b => { b.classList.remove('go'); setTimeout(() => b.classList.add('go'), 150); });
+  }
+}
+
+/* ── Project filter ── */
+function filterProj(type, btn) {
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  let first = true;
+  document.querySelectorAll('.proj-card').forEach(c => {
+    const show = type === 'all' || c.dataset.type === type;
+    c.classList.toggle('show', show);
+    if (show && first) { c.classList.add('wide'); first = false; }
+    else c.classList.remove('wide');
+  });
+}
+
+/* ══════════════════════
+   PROJECT LINKS
+══════════════════════ */
+const links = {};
+function openPopup(proj, type, e) {
+  e.stopPropagation();
+  const key = `${proj}-${type}`;
+  if (links[key]) { window.open(links[key], '_blank'); return; }
+  closePopups();
+  const pop = document.getElementById(`pop-${key}`);
+  if (pop) { pop.classList.add('open'); document.getElementById(`in-${key}`)?.focus(); }
+}
+function saveLink(proj, type) {
+  const key = `${proj}-${type}`;
+  let url = document.getElementById(`in-${key}`)?.value.trim();
+  if (!url) return;
+  if (!url.startsWith('http')) url = 'https://' + url;
+  links[key] = url;
+  document.getElementById(`b-${key}`)?.classList.add('has-link');
+  closePopups();
+  window.open(url, '_blank');
+}
+function closePopups() {
+  document.querySelectorAll('.plb-popup.open').forEach(p => p.classList.remove('open'));
+}
+document.addEventListener('click', e => { if (!e.target.closest('.plb-wrap')) closePopups(); });
+
+/* ══════════════════════
+   LIGHTBOX
+══════════════════════ */
+// Gallery index: group id → array of card index
+const galleryGroups = { d1: 0, d2: 1, d3: 2 };
+let lbSrcs = [], lbIdx = 0;
+
+function openLB(group, idx, e) {
+  if (e) e.stopPropagation();
+  const cardIdx = galleryGroups[group];
+  const cards = document.querySelectorAll('.proj-card[data-type="design"]');
+  const imgs  = cards[cardIdx]?.querySelectorAll('.g-slot img') || [];
+  const srcs  = [...imgs].map(i => i.getAttribute('src')).filter(s => s && s.length > 0 && !s.includes('portfolio.html'));
+  if (!srcs.length || !srcs[idx]) return;
+  lbSrcs = srcs;
+  lbIdx  = idx;
+  document.getElementById('lbImg').src   = srcs[idx];
+  document.getElementById('lbCount').textContent = `${idx+1} / ${srcs.length}`;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLB() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function lbNav(dir) {
+  lbIdx = Math.max(0, Math.min(lbSrcs.length-1, lbIdx+dir));
+  document.getElementById('lbImg').src = lbSrcs[lbIdx];
+  document.getElementById('lbCount').textContent = `${lbIdx+1} / ${lbSrcs.length}`;
+}
+/* ── Certificate lightbox ── */
+function openCert(id, e) {
+  if (e) e.stopPropagation();
+  const imgMap = { cert1: 'certImg', cert2: 'certImg2', cert3: 'certImg3', cert4: 'certImg4' };
+  const labelMap = {
+  cert1: 'Sertifikat Magang BPS RI',
+  cert2: 'Surat Keterangan — Analisis Data PEKPPP',
+  cert3: 'Surat Keterangan — Logo SMELTer',
+  cert4: 'Transkrip Nilai BPS RI'
+};
+  const imgEl = document.getElementById(imgMap[id]);
+  const src   = imgEl?.src;
+  if (!src || src.endsWith('portfolio.html') || src === window.location.href) return;
+  lbSrcs = [src];
+  lbIdx  = 0;
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lbCount').textContent = labelMap[id] || 'Sertifikat';
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape')      closeLB();
+  if (e.key === 'ArrowLeft')  lbNav(-1);
+  if (e.key === 'ArrowRight') lbNav(1);
+});
+</script>
+</body>
+</html>
